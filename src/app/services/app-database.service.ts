@@ -64,11 +64,25 @@ export class AppDatabase extends Dexie {
   }
   
   public async updateAvailableCash(amount: number): Promise<void> {
-  await this.settings.put({ key: 'availableCash', value: amount });
-}
+    await this.settings.put({ key: 'availableCash', value: amount });
+  }
 
-public async getAvailableCash(): Promise<number> {
-  const record = await this.settings.get('availableCash');
-  return record ? record.value : 0;
-}
+  public async getAvailableCash(): Promise<number> {
+    const record = await this.settings.get('availableCash');
+    return record ? record.value : 0;
+  }
+
+  public async getCeliSettings(): Promise<{ key: string; year: number; amount: number }[]> {
+    const settings = await this.settings.filter(s => s.key.startsWith('CELI_')).toArray();
+    return settings.map(s => ({
+      key: s.key,
+      year: parseInt(s.key.split('_')[1], 10),
+      amount: s.value
+    }));
+  }
+
+  public async updateCeliSetting(year: number, amount: number): Promise<void> {
+    const key = `CELI_${year}`;
+    await this.settings.put({ key, value: amount });
+  }
 }

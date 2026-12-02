@@ -1,5 +1,5 @@
 <div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen">
-  
+
   <div class="max-w-4xl mx-auto space-y-6">
     <!-- En-tête -->
     <div>
@@ -9,17 +9,17 @@
 
     <!-- Message de statut -->
     @if (statusMessage(); as msg) {
-      <div 
-        class="p-4 rounded-lg border text-sm font-medium"
-        [ngClass]="msg.isError ? 'bg-rose-950/80 border-rose-800 text-rose-300' : 'bg-emerald-950/80 border-emerald-800 text-emerald-300'">
-        {{ msg.text }}
-      </div>
+    <div class="p-4 rounded-lg border text-sm font-medium"
+      [ngClass]="msg.isError ? 'bg-rose-950/80 border-rose-800 text-rose-300' : 'bg-emerald-950/80 border-emerald-800 text-emerald-300'">
+      {{ msg.text }}
+    </div>
     }
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      
+
       <!-- Carte Export -->
-      <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col justify-between">
+      <div
+        class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col justify-between">
         <div class="space-y-2">
           <div class="flex items-center gap-2">
             <span class="text-xl">💾</span>
@@ -30,20 +30,19 @@
           </p>
         </div>
 
-        <button 
-          (click)="exportData()"
-          [disabled]="isExporting()"
+        <button (click)="exportData()" [disabled]="isExporting()"
           class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-medium text-sm rounded-lg transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
           @if (isExporting()) {
-            <span>Exportation en cours...</span>
+          <span>Exportation en cours...</span>
           } @else {
-            <span>Télécharger la sauvegarde (.json)</span>
+          <span>Télécharger la sauvegarde (.json)</span>
           }
         </button>
       </div>
 
       <!-- Carte Import -->
-      <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col justify-between">
+      <div
+        class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col justify-between">
         <div class="space-y-2">
           <div class="flex items-center gap-2">
             <span class="text-xl">📥</span>
@@ -55,28 +54,23 @@
         </div>
 
         <div>
-          <label 
-            for="json-upload" 
+          <label for="json-upload"
             class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm rounded-lg border border-slate-700 transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
             @if (isImporting()) {
-              <span>Importation en cours...</span>
+            <span>Importation en cours...</span>
             } @else {
-              <span>Sélectionner un fichier JSON</span>
+            <span>Sélectionner un fichier JSON</span>
             }
           </label>
-          <input 
-            id="json-upload" 
-            type="file" 
-            accept=".json" 
-            (change)="onFileSelected($event)" 
-            class="hidden" 
+          <input id="json-upload" type="file" accept=".json" (change)="onFileSelected($event)" class="hidden"
             [disabled]="isImporting()" />
         </div>
       </div>
     </div>
 
     <!-- Encart Gestion du Cashflow -->
-    <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div
+      class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="space-y-1">
         <div class="flex items-center gap-2">
           <span class="text-xl">💵</span>
@@ -88,55 +82,142 @@
       </div>
 
       <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
-        <span class="text-2xl font-bold text-emerald-400">{{ availableCash() | currency:'USD' }}</span>
-        <button 
-          (click)="openCashModal()"
+        <span class="text-2xl font-bold text-emerald-400">{{ availableCash() | currency:'CAD' : 'symbol':'1.2-2' }}</span>
+        <button (click)="openCashModal()"
           class="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-sm rounded-lg transition shadow-sm cursor-pointer">
           Modifier
         </button>
+      </div>
+    </div>
+
+    <!-- Encart CELI -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+        <div>
+          <h3 class="text-base font-semibold text-slate-100">Plafonds CELI</h3>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="text-2xl font-bold text-emerald-400">
+            {{ totalCeliAmount() | currency:'CAD':'symbol':'1.2-2' }}
+          </span>
+          <button type="button" (click)="openCeliModal()"
+            class="py-2 px-4 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold px-3.5 py-2 font-medium text-sm rounded-lg transition">
+            <!-- py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-sm rounded-lg transition shadow-sm cursor-pointer -->
+            Ajouter
+          </button>
+        </div>
+      </div>
+
+      <div class="divide-y divide-slate-800/60">
+        @for (item of celiItems(); track item.key) {
+        <div class="py-2.5 flex items-center justify-between text-sm">
+          <div class="flex items-center gap-3">
+            <span class="font-mono font-semibold text-slate-100">{{ item.year }}</span>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <span class="font-mono text-slate-200">
+              {{ item.amount | currency:'CAD':'symbol':'1.2-2' }}
+            </span>
+            <button type="button" (click)="openCeliModal(item)" class="text-xs text-blue-400 hover:text-blue-300">
+              Modifier
+            </button>
+            <button type="button" (click)="deleteCeliSetting(item)" class="text-xs text-rose-400 hover:text-rose-300">
+              Supprimer
+            </button>
+          </div>
+        </div>
+        } @empty {
+        <p class="py-6 text-center text-xs text-slate-500">
+          Aucun plafond CELI enregistré.
+        </p>
+        }
       </div>
     </div>
   </div>
 
   <!-- POPUP / MODALE MODIFICATION DU CASHFLOW -->
   @if (isModalOpen()) {
-    <div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
-        
-        <div class="flex justify-between items-center">
-          <h3 class="text-lg font-bold text-slate-100">Modifier le Cashflow disponible</h3>
-          <button 
-            (click)="closeCashModal()" 
-            class="text-slate-400 hover:text-white rounded-full p-1 transition cursor-pointer">
-            ✕
-          </button>
+  <div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-100">Modifier le Cashflow disponible</h3>
+        <button (click)="closeCashModal()"
+          class="text-slate-400 hover:text-white rounded-full p-1 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Montant disponible
+          ($)</label>
+        <input type="number" [ngModel]="tempCashValue()" (ngModelChange)="tempCashValue.set($event)"
+          placeholder="Ex: 5000"
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button (click)="closeCashModal()"
+          class="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-sm rounded-lg transition cursor-pointer">
+          Annuler
+        </button>
+        <button (click)="saveCashflow()"
+          class="py-2 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg transition shadow-sm cursor-pointer">
+          Enregistrer
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+  <!-- Modale d'ajout / modification CELI -->
+  @if (isCeliModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" (click)="closeCeliModal()">
+    <div (click)="$event.stopPropagation()"
+      class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 shadow-2xl">
+
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h4 class="text-sm font-bold text-slate-100">Ajouter un plafond CELI</h4>
+          <p class="text-xs font-mono text-slate-400">Clé : CELI_{{ tempCeliYear() }}</p>
+        </div>
+        <button type="button" (click)="closeCeliModal()"
+          class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-800">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Année</label>
+          <input type="number" min="2009" max="2100" [ngModel]="tempCeliYear()"
+            (ngModelChange)="tempCeliYear.set($event)"
+            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-slate-100 focus:outline-none focus:border-blue-500" />
         </div>
 
-        <div class="space-y-2">
-          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider">Montant disponible ($)</label>
-          <input 
-            type="number" 
-            [ngModel]="tempCashValue()"
-            (ngModelChange)="tempCashValue.set($event)"
-            placeholder="Ex: 5000"
-            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Montant</label>
+          <input type="number" min="0" step="any" [ngModel]="tempCeliAmount()"
+            (ngModelChange)="tempCeliAmount.set($event)" (keyup.enter)="saveCeliSetting()"
+            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono text-slate-100 focus:outline-none focus:border-blue-500" />
         </div>
+      </div>
 
-        <div class="flex justify-end gap-3 pt-2">
-          <button 
-            (click)="closeCashModal()"
-            class="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-sm rounded-lg transition cursor-pointer">
-            Annuler
-          </button>
-          <button 
-            (click)="saveCashflow()"
-            class="py-2 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg transition shadow-sm cursor-pointer">
-            Enregistrer
-          </button>
-        </div>
-
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800/80">
+        <button type="button" (click)="closeCeliModal()"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300">
+          Annuler
+        </button>
+        <button type="button" (click)="saveCeliSetting()"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">
+          Enregistrer
+        </button>
       </div>
     </div>
+  </div>
   }
 
 </div>

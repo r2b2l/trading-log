@@ -31,7 +31,7 @@ export class AppDatabase extends Dexie {
     // On ne configure la base que si on est dans le navigateur pour éviter les erreurs SSR
     if (isPlatformBrowser(this.platformId)) {
       // Schema and indexing definition (++id = auto-increment primary key)
-      this.version(4).stores({
+      this.version(5).stores({
         trades: 'id, pair, date, entryPrice, exitPrice, mode, setupId, groupId, isBacktest',
         setups: 'id, name',
         tradeGroups: 'id, name',

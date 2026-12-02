@@ -1,10 +1,21 @@
 export type WatchlistStatus = 'active' | 'pending' | 'watching' | 'archived';
 
 export interface WatchlistItem {
-  id?: string;                // Unique identifier for the watchlist item
+  id: string;
   pair: string;
-  reason: string;             // e.g., "Waiting for zone retest at 62k"
-  targetPrice?: number;
   status: WatchlistStatus;
-  createdAt: string;
+  entryTarget?: number | null;
+  exitTarget?: number | null; // Objectif TP
+  stopLoss?: number | null;   // Invalidation
+  currentPrice?: number | null;
+  personalNote?: string;
+  noteUpdatedAt?: string;
+  hasRecentCatalyst?: boolean;
+  updatedAt: string;
+}
+
+export interface ScoredWatchlistItem extends WatchlistItem {
+  hotScore: number;
+  rrRatio: number | null;
+  entryDistancePct: number | null;
 }

@@ -1,72 +1,108 @@
-<div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen">
-  
-  <!-- En-tête de la page -->
+<div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen relative">
+
+  <!-- En-tête -->
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight">Watchlist & Opportunités</h1>
-      <p class="text-sm text-slate-400">Surveille tes paires et tes niveaux clés avant d'entrer en position.</p>
+      <h1 class="text-2xl font-bold tracking-tight">Watchlist & Radar</h1>
+      <p class="text-sm text-slate-400">
+        Niveaux d'entrée / sortie, score de chaleur et accès rapide au graph et aux actus.
+      </p>
     </div>
+
+    <button
+      (click)="sortByScore.set(!sortByScore())"
+      class="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-900 hover:bg-slate-800 transition">
+      Tri actuel : {{ sortByScore() ? '🔥 Score (Chaud en premier)' : '📌 Statut' }}
+    </button>
   </div>
 
-  <!-- Formulaire d'ajout rapide dans la Watchlist -->
-  <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-4 shadow-sm">
-    <h3 class="font-semibold text-lg text-blue-400">Ajouter une paire à surveiller</h3>
-    
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <input 
-        type="text" 
-        placeholder="Paire (ex: BTC/USDT, ETH/USD)"
-        [value]="newPair()"
-        (input)="newPair.set($any($event.target).value)"
-        (keyup.enter)="addItem()"
-        class="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-100 uppercase focus:outline-none focus:border-blue-500"
-      />
-      <input 
-        type="text" 
-        placeholder="Raison / Setup (ex: Zone de retest 62k)"
-        [value]="newReason()"
-        (input)="newReason.set($any($event.target).value)"
-        (keyup.enter)="addItem()"
-        class="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-      />
+  <!-- Ajout rapide -->
+  <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <input
+        type="text"
+        placeholder="Ticker (ex: BTC/USD, NVDA)"
+        [ngModel]="newPair()"
+        (ngModelChange)="newPair.set($event)"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-blue-500" />
+
+      <input
+        type="number"
+        step="any"
+        placeholder="Prix actuel"
+        [ngModel]="newPrice()"
+        (ngModelChange)="newPrice.set($event)"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-blue-500" />
+
+      <input
+        type="number"
+        step="any"
+        placeholder="Entrée attendue"
+        [ngModel]="newEntry()"
+        (ngModelChange)="newEntry.set($event)"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-blue-500" />
+
+      <input
+        type="number"
+        step="any"
+        placeholder="Sortie / TP"
+        [ngModel]="newExit()"
+        (ngModelChange)="newExit.set($event)"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-blue-500" />
+
+      <input
+        type="number"
+        step="any"
+        placeholder="Invalidation / SL"
+        [ngModel]="newStop()"
+        (ngModelChange)="newStop.set($event)"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono focus:outline-none focus:border-blue-500" />
+
       <select
-        [value]="newStatus()"
-        (change)="newStatus.set($any($event.target).value)"
-        class="bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-      >
-        <option value="active">Prêt / Active</option>
-        <option value="pending">En attente</option>
-        <option value="watching">Observation</option>
-        <option value="archived">Archivée</option>
+        [ngModel]="newStatus()"
+        (ngModelChange)="newStatus.set($event)"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+        <option value="active">Active</option>
+        <option value="pending">Pending</option>
+        <option value="watching">Watching</option>
+        <option value="archived">Archived</option>
       </select>
-      <button 
-        (click)="addItem()"
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input
+        type="text"
+        placeholder="Note rapide / catalyseur (optionnel)..."
+        [ngModel]="newNote()"
+        (ngModelChange)="newNote.set($event)"
+        (keyup.enter)="addTicker()"
+        class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+
+      <button
+        (click)="addTicker()"
         [disabled]="!newPair().trim()"
-        class="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-medium px-4 py-2.5 rounded-lg text-sm transition">
-        Ajouter à la Watchlist
+        class="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-medium px-5 py-2 rounded-lg text-sm transition">
+        Ajouter
       </button>
     </div>
   </div>
 
-  <!-- Barre de filtres -->
+  <!-- Filtres -->
   <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
-    <div class="w-full sm:w-72">
-      <input
-        type="text"
-        placeholder="Filtrer par paire ou note..."
-        [value]="searchQuery()"
-        (input)="searchQuery.set($any($event.target).value)"
-        class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
-      />
-    </div>
+    <input
+      type="text"
+      placeholder="Rechercher un ticker ou une note..."
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      class="w-full sm:w-72 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
 
-    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+    <div class="flex flex-wrap gap-2">
       @for (tab of [
-        { key: 'all', label: 'Toutes' },
-        { key: 'active', label: 'Prêt / Active' },
-        { key: 'pending', label: 'En attente' },
-        { key: 'watching', label: 'Observation' },
-        { key: 'archived', label: 'Archivées' }
+        { key: 'all', label: 'Tous' },
+        { key: 'active', label: 'Active' },
+        { key: 'pending', label: 'Pending' },
+        { key: 'watching', label: 'Watching' },
+        { key: 'archived', label: 'Archived' }
       ]; track tab.key) {
         <button
           (click)="selectedStatus.set($any(tab.key))"
@@ -81,58 +117,301 @@
     </div>
   </div>
 
-  <!-- Grille des éléments surveillés -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    @for (item of filteredItems(); track item.id) {
-      <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-3 shadow-sm flex flex-col justify-between hover:border-slate-700 transition">
-        <div class="space-y-2">
-          <div class="flex justify-between items-center gap-2">
-            <span class="font-bold text-base text-slate-100">{{ item.pair }}</span>
-            
-            <!-- Badge / Sélecteur rapide de statut -->
-            <select
-              [value]="item.status"
-              (change)="updateStatus(item.id, $any($event.target).value || '')"
-              [ngClass]="{
-                'bg-emerald-500/10 text-emerald-400 border-emerald-500/20': item.status === 'active',
-                'bg-amber-500/10 text-amber-400 border-amber-500/20': item.status === 'pending',
-                'bg-blue-500/10 text-blue-400 border-blue-500/20': item.status === 'watching',
-                'bg-slate-500/10 text-slate-400 border-slate-500/20': item.status === 'archived'
-              }"
-              class="text-xs px-2 py-1 rounded border font-medium focus:outline-none cursor-pointer bg-slate-950"
-            >
-              <option value="active" class="bg-slate-900 text-emerald-400">Prêt / Active</option>
-              <option value="pending" class="bg-slate-900 text-amber-400">En attente</option>
-              <option value="watching" class="bg-slate-900 text-blue-400">Observation</option>
-              <option value="archived" class="bg-slate-900 text-slate-400">Archivée</option>
-            </select>
+  <!-- Tableau des tickers -->
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-slate-300">
+        <thead class="bg-slate-950/80 text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800">
+          <tr>
+            <th class="px-5 py-3.5">Ticker</th>
+            <th class="px-5 py-3.5">Score</th>
+            <th class="px-5 py-3.5">Statut</th>
+            <th class="px-5 py-3.5">Prix actuel</th>
+            <th class="px-5 py-3.5">Entrée</th>
+            <th class="px-5 py-3.5">Sortie (TP)</th>
+            <th class="px-5 py-3.5">Inval (SL)</th>
+            <th class="px-5 py-3.5">R:R</th>
+            <th class="px-5 py-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-800/60">
+          @for (item of filteredItems(); track item.id) {
+            <tr
+              (click)="openDrawer(item.id)"
+              [class.bg-blue-950/20]="selectedItemId() === item.id"
+              class="hover:bg-slate-800/40 cursor-pointer transition">
+
+              <td class="px-5 py-3.5 font-bold text-slate-100">
+                <div class="flex items-center gap-2">
+                  <span>{{ item.pair }}</span>
+                  @if (item.hasRecentCatalyst) {
+                    <span title="Catalyseur récent" class="text-xs">⚡</span>
+                  }
+                </div>
+              </td>
+
+              <td class="px-5 py-3.5 font-mono">
+                <span
+                  [class.text-emerald-400]="item.hotScore >= 70"
+                  [class.text-amber-400]="item.hotScore >= 40 && item.hotScore < 70"
+                  [class.text-slate-400]="item.hotScore < 40"
+                  class="font-bold">
+                  {{ item.hotScore }}/100
+                </span>
+              </td>
+
+              <td class="px-5 py-3.5" (click)="$event.stopPropagation()">
+                <select
+                  [ngModel]="item.status"
+                  (ngModelChange)="quickStatusChange(item.id, $event, $event)"
+                  class="bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs focus:outline-none focus:border-blue-500">
+                  <option value="active">Active</option>
+                  <option value="pending">Pending</option>
+                  <option value="watching">Watching</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </td>
+
+              <td class="px-5 py-3.5 font-mono">
+                {{ item.currentPrice != null ? (item.currentPrice | number:'1.2-4') : '-' }}
+              </td>
+
+              <td class="px-5 py-3.5 font-mono text-blue-400">
+                {{ item.entryTarget != null ? (item.entryTarget | number:'1.2-4') : '-' }}
+                @if (item.entryDistancePct != null) {
+                  <span class="block text-[11px] text-slate-500">±{{ item.entryDistancePct }}%</span>
+                }
+              </td>
+
+              <td class="px-5 py-3.5 font-mono text-emerald-400">
+                {{ item.exitTarget != null ? (item.exitTarget | number:'1.2-4') : '-' }}
+              </td>
+
+              <td class="px-5 py-3.5 font-mono text-rose-400">
+                {{ item.stopLoss != null ? (item.stopLoss | number:'1.2-4') : '-' }}
+              </td>
+
+              <td class="px-5 py-3.5 font-mono">
+                {{ item.rrRatio != null ? ('1:' + item.rrRatio) : '-' }}
+              </td>
+
+              <td class="px-5 py-3.5 text-right">
+                <button
+                  (click)="deleteTicker(item.id, item.pair, $event)"
+                  class="text-xs text-rose-400 hover:text-rose-300 font-medium">
+                  Suppr.
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="9" class="px-6 py-12 text-center text-slate-500">
+                Aucun ticker dans la watchlist.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Volet latéral (Drawer) -->
+  @if (selectedItem(); as active) {
+    <div class="fixed inset-0 z-40 flex justify-end bg-black/60" (click)="closeDrawer()">
+      <aside
+        (click)="$event.stopPropagation()"
+        class="w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full overflow-y-auto p-6 space-y-6 shadow-2xl">
+
+        <!-- En-tête drawer -->
+        <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <h2 class="text-xl font-bold text-slate-100">{{ active.pair }}</h2>
+              <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-slate-800 text-amber-400">
+                Score {{ active.hotScore }}/100
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              R:R : {{ active.rrRatio != null ? '1:' + active.rrRatio : 'Non calculé' }}
+            </p>
           </div>
 
-          <p class="text-sm text-slate-400">
-            {{ item.latestNote || 'Aucune note enregistrée pour cette paire.' }}
-          </p>
-        </div>
-
-        <div class="pt-4 border-t border-slate-800/60 flex justify-between items-center text-xs text-slate-500">
-          <span>
-            @if (item.latestDate) {
-              Mis à jour le {{ item.latestDate | date:'dd MMM yyyy' }}
-            } @else {
-              En surveillance
-            }
-          </span>
-          <button 
-            (click)="deleteItem(item.id, item.pair)"
-            class="text-rose-400 hover:text-rose-300 font-medium transition">
-            Supprimer
+          <button
+            (click)="closeDrawer()"
+            class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded bg-slate-800">
+            ✕
           </button>
         </div>
-      </div>
-    } @empty {
-      <div class="col-span-full bg-slate-900 border border-slate-800 p-10 rounded-xl text-center text-sm text-slate-500">
-        Aucune opportunité ne correspond aux filtres sélectionnés.
-      </div>
-    }
-  </div>
+
+        <!-- Onglets du drawer -->
+        <div class="flex gap-2 border-b border-slate-800 pb-3">
+          <button
+            (click)="drawerTab.set('chart')"
+            [class.bg-blue-600]="drawerTab() === 'chart'"
+            [class.bg-slate-800]="drawerTab() !== 'chart'"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+            Graphique
+          </button>
+          <button
+            (click)="drawerTab.set('news')"
+            [class.bg-blue-600]="drawerTab() === 'news'"
+            [class.bg-slate-800]="drawerTab() !== 'news'"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+            Actualités
+          </button>
+          <button
+            (click)="drawerTab.set('notes')"
+            [class.bg-blue-600]="drawerTab() === 'notes'"
+            [class.bg-slate-800]="drawerTab() !== 'notes'"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold">
+            Niveaux & Notes
+          </button>
+        </div>
+
+        <!-- Onglet Graphique -->
+        @if (drawerTab() === 'chart') {
+          <div class="space-y-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+              <p class="text-xs text-slate-400">
+                Les widgets intégrés TradingView n'affichent pas tes dessins sauvegardés sur ton compte TradingView. Utilise le lien direct pour retrouver ou modifier tes dessins.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <a
+                  [href]="getTradingViewUrl(active.pair)"
+                  target="_blank"
+                  rel="noopener"
+                  class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                  Ouvrir sur TradingView (dessins) ↗
+                </a>
+                <a
+                  [href]="getYahooFinanceUrl(active.pair)"
+                  target="_blank"
+                  rel="noopener"
+                  class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+                  Yahoo Finance ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Aperçu graphique TradingView via iframe widget -->
+            <div class="h-80 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+              <iframe
+                class="w-full h-full border-0"
+                [src]="('https://s.tradingview.com/widgetembed/?symbol=' + (active.pair | uppercase).replace('/', '') + '&interval=60&theme=dark&style=1&timezone=America%2FToronto')">
+              </iframe>
+            </div>
+          </div>
+        }
+
+        <!-- Onglet Actualités -->
+        @if (drawerTab() === 'news') {
+          <div class="space-y-4">
+            <p class="text-xs text-slate-400">
+              Accès direct aux flux d'actualités et discussions récentes pour {{ active.pair }} :
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <a
+                [href]="getYahooFinanceUrl(active.pair)"
+                target="_blank"
+                rel="noopener"
+                class="bg-slate-950 hover:bg-slate-800/70 border border-slate-800 p-4 rounded-xl transition">
+                <div class="font-semibold text-sm text-blue-400">Yahoo Finance Actu ↗</div>
+                <p class="text-xs text-slate-400 mt-1">Communiqués, cours et actualités du ticker.</p>
+              </a>
+
+              <a
+                [href]="getXSearchUrl(active.pair)"
+                target="_blank"
+                rel="noopener"
+                class="bg-slate-950 hover:bg-slate-800/70 border border-slate-800 p-4 rounded-xl transition">
+                <div class="font-semibold text-sm text-emerald-400">X / Twitter Live ↗</div>
+                <p class="text-xs text-slate-400 mt-1">Réactions et momentum en temps réel sur ${{ active.pair.split('/')[0] }}.</p>
+              </a>
+            </div>
+          </div>
+        }
+
+        <!-- Onglet Niveaux & Notes personnelles -->
+        @if (drawerTab() === 'notes') {
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Prix actuel</label>
+                <input
+                  type="number"
+                  step="any"
+                  [ngModel]="draftCurrentPrice()"
+                  (ngModelChange)="draftCurrentPrice.set($event)"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Entrée attendue</label>
+                <input
+                  type="number"
+                  step="any"
+                  [ngModel]="draftEntry()"
+                  (ngModelChange)="draftEntry.set($event)"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Sortie / Objectif (TP)</label>
+                <input
+                  type="number"
+                  step="any"
+                  [ngModel]="draftExit()"
+                  (ngModelChange)="draftExit.set($event)"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Invalidation / Stop (SL)</label>
+                <input
+                  type="number"
+                  step="any"
+                  [ngModel]="draftStop()"
+                  (ngModelChange)="draftStop.set($event)"
+                  class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                [ngModel]="draftCatalyst()"
+                (ngModelChange)="draftCatalyst.set($event)"
+                class="rounded border-slate-700 bg-slate-950" />
+              <span>Catalyseur ou actualité chaude en cours (+12 pts au score)</span>
+            </label>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Notes personnelles</label>
+              <textarea
+                rows="6"
+                placeholder="Scénario, niveaux clés, remarques..."
+                [ngModel]="draftNote()"
+                (ngModelChange)="draftNote.set($event)"
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm focus:outline-none focus:border-blue-500"></textarea>
+            </div>
+
+            @if (active.noteUpdatedAt) {
+              <p class="text-[11px] text-slate-500">
+                Dernière mise à jour de la note : {{ active.noteUpdatedAt | date:'dd/MM/yyyy HH:mm' }}
+              </p>
+            }
+
+            <button
+              (click)="saveDrawerChanges()"
+              class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-lg text-sm transition">
+              Enregistrer dans Dexie
+            </button>
+          </div>
+        }
+
+      </aside>
+    </div>
+  }
 
 </div>

@@ -1,13 +1,13 @@
 <div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen">
   
-  <!-- En-tête de la page -->
+  <!-- Header -->
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div>
       <h1 class="text-2xl font-bold tracking-tight">Lexique & Setups de Trading</h1>
       <p class="text-sm text-slate-400">Centralise tes définitions, tes patterns techniques et tes règles de setup.</p>
     </div>
 
-    <!-- Bouton d'ajout -->
+    <!-- Create button -->
     <button 
       routerLink="/lexicon/new"
       class="bg-blue-600 hover:bg-blue-500 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-sm cursor-pointer">
@@ -16,7 +16,7 @@
     </button>
   </div>
 
-  <!-- Barre de recherche et filtres par catégorie -->
+  <!-- Search bar & category filters -->
   <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
     <div class="w-full sm:w-80">
       <input 
@@ -26,7 +26,7 @@
       />
     </div>
 
-    <!-- Filtres dynamiques -->
+    <!-- Dynamic filters -->
     <div class="flex flex-wrap gap-2 w-full sm:w-auto">
       <button 
         (click)="setCategory('all')"
@@ -56,7 +56,7 @@
     </div>
   </div>
 
-  <!-- État de chargement / Liste vide -->
+  <!-- Loading / Empty list -->
   @if (isLoading()) {
     <div class="text-center py-12 text-slate-400 text-sm">Chargement du lexique...</div>
   } @else if (filteredItems().length === 0) {
@@ -68,10 +68,10 @@
     </div>
   } @else {
     
-    <!-- Grille des fiches Lexique / Setups -->
+    <!-- Lexic / Setups grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       @for (item of filteredItems(); track item.id) {
-        <!-- Carte cliquable pour ouvrir la modale -->
+        <!-- Dislayable card -->
         <div 
           (click)="openModal(item)"
           class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-3 shadow-sm flex flex-col justify-between hover:border-blue-500/50 transition cursor-pointer group">
@@ -84,7 +84,7 @@
               </span>
             </div>
             
-            <!-- Description tronquée sur la carte -->
+            <!-- Card description -->
             <p class="text-sm text-slate-400 leading-relaxed line-clamp-3">
               {{ item.content }}
             </p>
@@ -102,12 +102,12 @@
 
   }
 
-  <!-- MODALE PLEIN ÉCRAN POUR LA FICHE DÉTAILLÉE -->
+  <!-- Lexic modal (full screen) -->
   @if (activeModalItem(); as modalItem) {
     <div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         
-        <!-- En-tête de la modale -->
+        <!-- Header -->
         <div class="flex justify-between items-center p-6 border-b border-slate-800 bg-slate-900/50">
           <div class="space-y-1">
             <span class="text-xs px-2.5 py-1 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase font-semibold">
@@ -123,7 +123,7 @@
           </button>
         </div>
 
-        <!-- Corps de la modale avec texte complet et images intégrées -->
+        <!-- Body with text & images -->
         <div class="p-6 overflow-y-auto space-y-4 text-sm text-slate-300">
           @for (block of modalItem.parsedContent; track $index) {
             @if (block.type === 'text') {
@@ -138,7 +138,7 @@
           }
         </div>
 
-        <!-- Pied de page de la modale -->
+        <!-- Footer -->
         <div class="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-between items-center text-xs text-slate-500">
           <span>Créé le {{ modalItem.updatedAt | date:'dd/MM/yyyy à HH:mm' }}</span>
           <button 

@@ -1,13 +1,12 @@
 <div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen">
-
-  <!-- En-tête & Contrôles globaux -->
+  <!-- Headers & global settings -->
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div>
       <h1 class="text-2xl font-bold tracking-tight">Trading Dashboard</h1>
       <p class="text-sm text-slate-400">Vue d'ensemble de tes performances et de ton capital.</p>
     </div>
 
-    <!-- Bouton mode incognito toggle -->
+    <!-- Incognito mode -->
     <button (click)="toggleIncognito()" [class.bg-purple-600]="isIncognito()" [class.bg-slate-800]="!isIncognito()"
       class="px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 border border-slate-700">
       <span>🕶️ Mode Incognito</span>
@@ -21,7 +20,7 @@
   <!-- Bloc KPI Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-    <!-- PnL Net Global -->
+    <!-- PnL  -->
     <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-1 shadow-sm">
       <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">PnL Net Total</span>
       <div class="text-2xl font-extrabold" [ngClass]="totalPnl() >= 0 ? 'text-emerald-400' : 'text-rose-400'"
@@ -50,7 +49,7 @@
       <span class="text-xs text-slate-500">Gains totaux / Pertes totales</span>
     </div>
 
-    <!-- Nombre de Trades -->
+    <!-- Number of trades -->
     <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-1 shadow-sm">
       <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Trades</span>
       <div class="text-2xl font-extrabold text-slate-200">
@@ -59,7 +58,7 @@
       <span class="text-xs text-slate-500">Tous modes confondus</span>
     </div>
 
-    <!-- Bloc Espace CELI Disponible -->
+    <!-- CELI (2 grid columns) -->
     <div class="lg:col-span-2 bg-slate-900 border border-slate-800 p-5 rounded-xl shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
         <div>
@@ -97,10 +96,10 @@
 
   </div>
 
-  <!-- Section Graphique & Derniers Trades -->
+  <!-- Graphs & Trades -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-    <!-- Graphique (2 colonnes) -->
+    <!-- Graphs (2 grid columns) -->
     <div class="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-xl flex flex-col justify-between">
       <div class="flex justify-between items-center mb-4">
         <h3 class="font-semibold text-lg">Courbe de Performance (Equity Curve)</h3>
@@ -112,7 +111,7 @@
       </div>
     </div>
 
-    <!-- Derniers Trades (1 colonne) -->
+    <!-- Last Trades -->
     <div class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4">
       <h3 class="font-semibold text-lg">Derniers Trades</h3>
       <a routerLink="/trades" class="text-xs text-indigo-400 hover:underline">Voir tout</a>

@@ -13,15 +13,12 @@ export class DashboardComponent implements OnInit {
   private db = inject(AppDatabase);
   
   // Signals
-  trades = signal<Trade[]>([]); // Utiliser liveQuery pour obtenir les trades en on-time
+  // Using signals to manage state and reactivity in the component
+  trades = signal<Trade[]>([]);
   celiItems = signal<{ year: number; amount: number }[]>([]);
   isIncognito = signal<boolean>(false);
   
-  // Calcul dynamique du PnL global
-  totalPnl = computed(() => {
-    return this.trades().reduce((acc, trade) => acc + (trade.pnl ?? 0), 0);
-  });
-  
+  // Dynamic computed properties based on the trades signal
   private closedTrades = computed(() => {
     return this.trades().filter(t => t.pnl !== undefined && t.pnl !== null);
   });
@@ -30,7 +27,10 @@ export class DashboardComponent implements OnInit {
     return this.trades().filter(t => t.pnl === undefined || t.pnl === null);
   });
 
-  // Calcul du taux de réussite (Win Rate) en %
+  totalPnl = computed(() => {
+    return this.trades().reduce((acc, trade) => acc + (trade.pnl ?? 0), 0);
+  });
+
   winRate = computed<number>(() => {
     const closedTrades = this.closedTrades();
     if (closedTrades.length === 0) return 0;
@@ -39,28 +39,14 @@ export class DashboardComponent implements OnInit {
     return Math.round((winningTrades.length / closedTrades.length) * 100);
   });
 
-  // Calcul du nombre de trades gagnants et perdants
   winningTradesCount = computed<number>(() => {
     return this.trades().filter(t => (t.pnl ?? 0) > 0).length;
   });
 
-  // Calcul du nombre de trades perdants
   losingTradesCount = computed<number>(() => {
     return this.trades().filter(t => (t.pnl ?? 0) < 0).length;
   });
 
-  // Calcul du montant total accumulé dans le CELI (somme des montants pour chaque année)
-  celiTotalAmount = computed(() =>
-  (this.celiItems() ?? []).reduce((sum, item) => sum + item.amount, 0)
-  );
-
-  // Calcul du montant restant disponible dans le CELI (CELI total - somme des montants investis dans les trades ouverts)
-  celiRemainingAmount = computed(() => {
-    const totalInvestedInOpenTrades = this.openTrades().reduce((sum, trade) => sum + (trade.entryPrice ?? 0), 0);
-    return this.celiTotalAmount() - totalInvestedInOpenTrades;
-  });
-
-  // Calcul du Profit Factor
   profitFactor = computed<number>(() => {
     const closedTrades = this.closedTrades();
     if (closedTrades.length === 0) return 0;
@@ -76,19 +62,36 @@ export class DashboardComponent implements OnInit {
     return totalLoss === 0 ? Infinity : totalProfit / totalLoss;
   });
 
-  // Les 5 derniers trades enregistrés (triés par date décroissante)
+  // Last 5 trades
   recentTrades = computed<Trade[]>(() => {
     return [...this.trades()]
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .slice(0, 5);
   });
 
+  // Dynamic computed properties based on the celiItems signal
+  celiTotalAmount = computed(() =>
+  (this.celiItems() ?? []).reduce((sum, item) => sum + item.amount, 0)
+  );
+
+  celiRemainingAmount = computed(() => {
+    const totalInvestedInOpenTrades = this.openTrades().reduce((sum, trade) => sum + (trade.entryPrice ?? 0), 0);
+    return this.celiTotalAmount() - totalInvestedInOpenTrades;
+  });
+
+  /**
+   * Lifecycle hook called after the component is initialized
+   * Fetch displayable data from the database 
+   */
   async ngOnInit(): Promise<void> {
     await this.loadTrades();
     await this.loadCeliSettings();
   }
 
-  // Méthode pour charger ou rafraîchir les données depuis Dexie
+  /**
+   * Fetches trades from the database and updates the trades signal
+   * @returns A promise that resolves when the trades have been loaded and the signal updated
+   */
   async loadTrades(): Promise<void> {
     try {
       const data = await this.db.getTrades();
@@ -98,7 +101,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  // Méthode pour charger ou rafraîchir les paramètres CELI
+  /**
+   * Fetches CELI settings from the database and updates the celiItems signal
+   * @returns A promise that resolves when the settings have been loaded and the signal updated
+   */
   async loadCeliSettings(): Promise<void> {
     try {
       const rows = await this.db.getCeliSettings();
@@ -109,6 +115,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+
+  /**
+   * Toggles the incognito mode state
+   */
   toggleIncognito(): void {
     this.isIncognito.update(v => !v);
   }

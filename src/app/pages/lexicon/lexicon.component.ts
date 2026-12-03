@@ -19,14 +19,13 @@ export class LexiconComponent implements OnInit, OnDestroy {
   private readonly db = inject(AppDatabase);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  /** Signals */
   public items = signal<LexiconDisplayItem[]>([]);
   public isLoading = signal<boolean>(true);
   public activeModalItem = signal<LexiconDisplayItem | null>(null);
-
-  // État du filtre actif ('all' ou une catégorie spécifique)
   public selectedCategory = signal<string>('all');
 
-  // Liste filtrée automatiquement selon le signal selectedCategory
+  /** Dynamic computed properties */
   public filteredItems = computed(() => {
     const category = this.selectedCategory();
     const allItems = this.items();
@@ -38,10 +37,18 @@ export class LexiconComponent implements OnInit, OnDestroy {
     return allItems.filter(item => item.category.toLowerCase() === category.toLowerCase());
   });
 
+  /**
+   * Lifecycle hook called after the component is initialized
+   * Fetch displayable data from the database
+   */
   public async ngOnInit(): Promise<void> {
     await this.loadLexiconItems();
   }
 
+  /**
+   * Fetches lexicon items from the database, processes them to include parsed content and object URLs for images, and updates the component's state.
+   * @returns A promise that resolves when the lexicon items have been loaded and processed.
+   */
   public async loadLexiconItems(): Promise<void> {
     this.isLoading.set(true);
     try {
@@ -67,11 +74,21 @@ export class LexiconComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Sets the selected category for filtering lexicon items and triggers change detection.
+   * @param category 
+   */
   public setCategory(category: string): void {
     this.selectedCategory.set(category);
     this.cdr.markForCheck();
   }
 
+  /**
+   * Parses the description of a lexicon item, replacing image placeholders with actual image URLs.
+   * @param description 
+   * @param urls 
+   * @returns 
+   */
   private parseDescriptionWithImages(description: string, urls: string[]): { type: 'text' | 'image'; value: string }[] {
     if (!description) return [];
     const regex = /\[\[image_(\d+)\]\]/g;
@@ -99,16 +116,28 @@ export class LexiconComponent implements OnInit, OnDestroy {
     return parts;
   }
 
+  /**
+   * Opens a modal to display the details of a selected lexicon item.
+   * @param item 
+   */
   public openModal(item: LexiconDisplayItem): void {
     this.activeModalItem.set(item);
     this.cdr.markForCheck();
   }
 
+  /**
+   * Closes the active modal.
+   */
   public closeModal(): void {
     this.activeModalItem.set(null);
     this.cdr.markForCheck();
   }
 
+  /**
+   * Deletes a lexicon item from the database.
+   * @param id 
+   * @param event 
+   */
   public async deleteItem(id?: string, event?: Event): Promise<void> {
     if (event) event.stopPropagation(); // Empêche l'ouverture de la modale au clic sur supprimer
     if (!id || !confirm('Es-tu sûr de vouloir supprimer cet élément du lexique ?')) return;
@@ -121,6 +150,10 @@ export class LexiconComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Lifecycle hook called when the component is destroyed
+   * Cleans up object URLs to prevent memory leaks
+  */
   public ngOnDestroy(): void {
     this.items().forEach(item => {
       item.objectUrls.forEach(url => URL.revokeObjectURL(url));

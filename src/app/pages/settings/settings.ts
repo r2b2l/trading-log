@@ -80,11 +80,8 @@ export class SettingsComponent {
 
   public async loadCeliSettings(): Promise<void> {
     try {
-
       const rows = await this.db
         .getCeliSettings();
-
-        console.log('CELI settings loaded:', rows);
       this.celiItems.set(rows);
     } catch (error) {
       console.error('Erreur lors du chargement des paramètres CELI :', error);

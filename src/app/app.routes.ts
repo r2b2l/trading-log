@@ -43,7 +43,7 @@ export const routes: Routes = [
   // Exemple pour d'autres pages futures
   // { path: 'trades', loadComponent: () => import('./pages/trades/trades.component').then(m => m.TradesComponent) },
   
-  // Route par défaut / Wildcard (redirige vers l'accueil)
+  // Wildcard route
   { 
     path: '**', 
     redirectTo: 'dashboard', 

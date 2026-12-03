@@ -14,6 +14,7 @@ export class DashboardComponent implements OnInit {
   
   // Signals
   trades = signal<Trade[]>([]); // Utiliser liveQuery pour obtenir les trades en on-time
+  celiItems = signal<{ year: number; amount: number }[]>([]);
   isIncognito = signal<boolean>(false);
   
   // Calcul dynamique du PnL global
@@ -23,6 +24,10 @@ export class DashboardComponent implements OnInit {
   
   private closedTrades = computed(() => {
     return this.trades().filter(t => t.pnl !== undefined && t.pnl !== null);
+  });
+
+  private openTrades = computed(() => {
+    return this.trades().filter(t => t.pnl === undefined || t.pnl === null);
   });
 
   // Calcul du taux de réussite (Win Rate) en %
@@ -42,6 +47,17 @@ export class DashboardComponent implements OnInit {
   // Calcul du nombre de trades perdants
   losingTradesCount = computed<number>(() => {
     return this.trades().filter(t => (t.pnl ?? 0) < 0).length;
+  });
+
+  // Calcul du montant total accumulé dans le CELI (somme des montants pour chaque année)
+  celiTotalAmount = computed(() =>
+  (this.celiItems() ?? []).reduce((sum, item) => sum + item.amount, 0)
+  );
+
+  // Calcul du montant restant disponible dans le CELI (CELI total - somme des montants investis dans les trades ouverts)
+  celiRemainingAmount = computed(() => {
+    const totalInvestedInOpenTrades = this.openTrades().reduce((sum, trade) => sum + (trade.entryPrice ?? 0), 0);
+    return this.celiTotalAmount() - totalInvestedInOpenTrades;
   });
 
   // Calcul du Profit Factor
@@ -69,6 +85,7 @@ export class DashboardComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.loadTrades();
+    await this.loadCeliSettings();
   }
 
   // Méthode pour charger ou rafraîchir les données depuis Dexie
@@ -78,6 +95,17 @@ export class DashboardComponent implements OnInit {
       this.trades.set(data);
     } catch (error) {
       console.error('Erreur lors du chargement des trades :', error);
+    }
+  }
+
+  // Méthode pour charger ou rafraîchir les paramètres CELI
+  async loadCeliSettings(): Promise<void> {
+    try {
+      const rows = await this.db.getCeliSettings();
+      console.log('CELI settings loaded:', rows);
+      this.celiItems.set(rows);
+    } catch (error) {
+      console.error('Erreur lors du chargement des paramètres CELI :', error);
     }
   }
 

@@ -9,7 +9,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './layout.component.html'
 })
 export class LayoutComponent {
-  // État rétractable de la sidebar (false = ouverte, true = repliée)
+  // Sidebar state - (false = opened, true = collapsed)
   isCollapsed = signal<boolean>(false);
 
   toggleSidebar() {

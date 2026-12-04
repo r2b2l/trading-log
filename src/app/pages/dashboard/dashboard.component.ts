@@ -1,5 +1,24 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  AfterContentChecked,
+  AfterContentInit,
+  AfterViewChecked,
+  AfterViewInit,
+  Component,
+  computed,
+  ContentChild,
+  DoCheck,
+  ElementRef,
+  inject,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  signal,
+  SimpleChanges,
+  ViewChild
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { AppDatabase } from '../../services/app-database.service';
 import { Trade } from '../../models/trade.model';
 
@@ -9,8 +28,27 @@ import { Trade } from '../../models/trade.model';
   imports: [CommonModule],
   templateUrl: './dashboard.component.html',
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnChanges,
+    OnInit,
+    DoCheck,
+    AfterContentInit,
+    AfterContentChecked,
+    AfterViewInit,
+    AfterViewChecked,
+    OnDestroy {
   private db = inject(AppDatabase);
+  private readonly platformId = inject(PLATFORM_ID);
+
+  /** Properties for lifecycle hooks */
+  // Références pour Content et View hooks
+  @ContentChild('dashboardBanner') projectedBanner?: ElementRef<HTMLElement>;
+  @ViewChild('equityChartContainer') equityChartContainer?: ElementRef<HTMLDivElement>;
+  // État interne pour le suivi léger et le nettoyage des ressources
+  private previousTradesLength = 0;
+  private lastKnownChartWidth = 0;
+  private resizeObserver: ResizeObserver | null = null;
+  private visibilityListener: (() => void) | null = null;
+  chartWidth = signal<number>(0);
   
   // Signals
   // Using signals to manage state and reactivity in the component
@@ -80,6 +118,16 @@ export class DashboardComponent implements OnInit {
   });
 
   /**
+   * 1. Réagit aux changements des propriétés @Input() avant ngOnInit et à chaque mise à jour
+   */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['displayCurrency'] && !changes['displayCurrency'].firstChange) {
+      const { previousValue, currentValue } = changes['displayCurrency'];
+      console.log(`[ngOnChanges] Devise : ${previousValue} -> ${currentValue}`);
+    }
+  }
+
+  /**
    * Lifecycle hook called after the component is initialized
    * Fetch displayable data from the database 
    */
@@ -121,5 +169,84 @@ export class DashboardComponent implements OnInit {
    */
   toggleIncognito(): void {
     this.isIncognito.update(v => !v);
+  }
+
+  /**
+   * Lifecycle hook called during every change detection cycle to check for changes in the trades signal length
+   * @returns void
+   */
+  ngDoCheck(): void {
+    const currentLength = this.trades().length;
+    if (currentLength !== this.previousTradesLength) {
+      this.previousTradesLength = currentLength;
+    }
+  }
+
+  /**
+   * Lifecycle hook called after the component's content has been fully initialized. Sets a data attribute on the projected banner to indicate readiness.
+   * @returns void
+   */
+  ngAfterContentInit(): void {
+    if (this.projectedBanner) {
+      this.projectedBanner.nativeElement.dataset['ready'] = 'true';
+    }
+  }
+
+  /**
+   * Lifecycle hook called after every check of the component's content. This is a good place to perform any additional checks or updates based on the content.
+   * @returns void
+   */
+  ngAfterContentChecked(): void {
+    // Pas de logique lourde : appelé à chaque cycle de change detection
+  }
+
+  /**
+   * Lifecycle hook called after the component's view and its children have been initialized.
+   * @returns void
+   */
+  ngAfterViewInit(): void {
+    if (!isPlatformBrowser(this.platformId) || !this.equityChartContainer) {
+      return;
+    }
+
+    const container = this.equityChartContainer.nativeElement;
+    this.resizeObserver = new ResizeObserver(entries => {
+      const width = Math.round(entries[0]?.contentRect.width ?? 0);
+      if (width > 0) {
+        this.chartWidth.set(width);
+      }
+    });
+    this.resizeObserver.observe(container);
+  }
+
+  /**
+   * Lifecycle hook called after every check of the component's view. This is a good place to perform any additional checks or updates based on the view.
+   * @returns void
+   */
+  ngAfterViewChecked(): void {
+    if (!isPlatformBrowser(this.platformId) || !this.equityChartContainer) {
+      return;
+    }
+
+    const currentWidth = this.equityChartContainer.nativeElement.clientWidth;
+    if (currentWidth !== this.lastKnownChartWidth) {
+      this.lastKnownChartWidth = currentWidth;
+    }
+  }
+
+  /**
+   * Lifecycle hook called when the component is being destroyed. Cleans up observers and event listeners.
+   * @returns void
+   */
+  ngOnDestroy(): void {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+
+    if (this.visibilityListener && isPlatformBrowser(this.platformId)) {
+      document.removeEventListener('visibilitychange', this.visibilityListener);
+      this.visibilityListener = null;
+    }
   }
 }

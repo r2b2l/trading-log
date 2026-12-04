@@ -21,20 +21,21 @@ export type SortDirection = 'asc' | 'desc';
 export class TradesListComponent {
   private db = inject(AppDatabase);
 
-  // Filtres réactifs
+  /** Signals */
   selectedMode = signal<TradeMode | 'all'>('all');
   selectedStatus = signal<TradeStatusFilter>('all');
   searchQuery = signal<string>('');
 
-  // État du tri (par défaut : date la plus récente en premier)
+  // Sort state (default: most recent date first)
   sortColumn = signal<SortColumn>('date');
   sortDirection = signal<SortDirection>('desc');
 
-  // Récupération réactive en temps réel depuis IndexedDB (Dexie)
+  // Get the trades from the database using liveQuery and convert to a signal
   private rawTrades$ = liveQuery(() => this.db.trades.orderBy('date').reverse().toArray());
   trades = toSignal<Trade[]>(this.rawTrades$);
 
-  // Trades filtrés dynamiquement avec un Signal computed
+  /** Computed dynamic values */
+  // Filters the trades based on the selected mode, status, and search query
   filteredTrades = computed(() => {
     const list = this.trades() ?? [];
     const mode = this.selectedMode();
@@ -42,13 +43,13 @@ export class TradesListComponent {
     const query = this.searchQuery().toLowerCase().trim();
 
     return list.filter((trade: Trade) => {
-      // 1. Filtre par mode
+      // 1. filter by mode (paper, live, all)
       const matchMode = mode === 'all' || trade.mode === mode;
       
-      // 2. Filtre par recherche textuelle (Paire)
+      // 2. filter by search query (pair)
       const matchQuery = !query || trade.pair.toLowerCase().includes(query);
 
-      // 3. Filtre par statut (Gagnant, Perdant, En cours)
+      // 3. filter by status (Winning, Losing, Ongoing)
       let matchStatus = true;
       const pnl = trade.pnl;
       const isClosed = pnl !== undefined && pnl !== null;
@@ -65,6 +66,7 @@ export class TradesListComponent {
     });
   });
 
+  // Sorts the filtered trades based on the selected column and direction
   sortedTrades = computed(() => {
     const list = [...this.filteredTrades()];
     const col = this.sortColumn();
@@ -99,7 +101,10 @@ export class TradesListComponent {
     });
   });
 
-  // Gestion du clic sur un en-tête de colonne
+  /**
+   * Toggles the sort direction for a given column.
+   * @param column 
+   */
   toggleSort(column: SortColumn): void {
     console.log(`Tri par colonne : ${column}`);
     if (this.sortColumn() === column) {
@@ -111,7 +116,11 @@ export class TradesListComponent {
     }
   }
 
-  // Suppression d'un trade
+  /**
+   * Deletes a trade from the database after user confirmation.
+   * @param id 
+   * @returns 
+   */
   async deleteTrade(id?: string) {
     if (!id) return;
     if (confirm('Es-tu sûr de vouloir supprimer ce trade ?')) {

@@ -18,33 +18,33 @@ export class TradeFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
 
-  // État du formulaire
+  // Signals
   tradeId = signal<string | null>(null);
   isEditMode = signal<boolean>(false);
 
-  // Champs du modèle
+  // Empty model for the form
   pair: string = '';
   mode: TradeMode = 'paper';
   entryPrice: number | null = null;
   exitPrice: number | null = null;
   pnl: number | null = null;
-  date: string = new Date().toISOString().slice(0, 16);
+  date: string = new Date().toISOString().slice(0, 16); // Format: YYYY-MM-DDTHH:mm
   notes: string = '';
 
+  /**
+   * Lifecycle hook called when the component is initialized.
+   * @returns Promise<void>
+   */
   async ngOnInit(): Promise<void> {
-
     const idParam = this.route.snapshot.paramMap.get('id');
-
     if (!idParam) {
       return;
     }
-
     this.tradeId.set(idParam);
     this.isEditMode.set(true);
 
     try {
       const existingTrade = await this.db.trades.get(idParam);
-
       if (!existingTrade) {
         console.error('Aucun trade trouvé pour cet ID :', idParam);
         return;
@@ -59,14 +59,18 @@ export class TradeFormComponent implements OnInit {
       this.notes = existingTrade.notes ?? '';
 
       this.cdr.markForCheck();
-
     } catch (error) {
       console.error('Erreur lors du chargement du trade :', error);
     }
   }
 
+  /**
+   * Saves the trade to the database.
+   * @param event The form submission event.
+   * @returns Promise<void>
+   */
   async saveTrade(event: Event) {
-    event.preventDefault();
+    event.preventDefault(); // Prevents the default form submission behavior
 
     if (!this.pair || this.entryPrice === null) {
       alert('Veuillez remplir au moins la paire et le prix d\'entrée.');
@@ -75,7 +79,7 @@ export class TradeFormComponent implements OnInit {
 
     try {
       if (this.isEditMode() && this.tradeId() !== null) {
-        // Mode Mise à jour (Update)
+        // Update
         await this.db.trades.update(this.tradeId()!, {
           pair: this.pair.toUpperCase(),
           mode: this.mode,
@@ -86,7 +90,7 @@ export class TradeFormComponent implements OnInit {
           notes: this.notes
         });
       } else {
-        // Mode Création (Add)
+        // Create
         await this.db.trades.add({
           id: crypto.randomUUID(),
           pair: this.pair.toUpperCase(),

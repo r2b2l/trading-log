@@ -19,29 +19,40 @@ export class SettingsComponent {
   private readonly db = inject(AppDatabase);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  /** Signals */
   public availableCash = signal<number>(0);
   public isModalOpen = signal<boolean>(false);
   public tempCashValue = signal<number>(0);
-
-  // --- Paramétrage CELI (clé 'CELI_xxxx', valeur = montant) ---
-  public readonly celiItems = signal<CeliYearItem[]>([]);
-  public readonly isCeliModalOpen = signal<boolean>(false);
-  public readonly tempCeliYear = signal<number>(new Date().getFullYear());
-  public readonly tempCeliAmount = signal<number>(7000);
-  public readonly totalCeliAmount = computed<number>(() =>
-    this.celiItems().reduce((sum, item) => sum + item.amount, 0)
-  );
-
   public readonly isExporting = signal<boolean>(false);
   public readonly isImporting = signal<boolean>(false);
   public readonly statusMessage = signal<{ text: string; isError: boolean } | null>(null);
 
+  // --- CELI ---
+  public readonly celiItems = signal<CeliYearItem[]>([]);
+  public readonly isCeliModalOpen = signal<boolean>(false);
+  public readonly tempCeliYear = signal<number>(new Date().getFullYear());
+  public readonly tempCeliAmount = signal<number>(7000);
+
+  /** Computed dynamic values */
+  // --- CELI ---
+  public readonly totalCeliAmount = computed<number>(() =>
+    this.celiItems().reduce((sum, item) => sum + item.amount, 0)
+  );
+
+  /**
+   * Lifecycle hook called when the component is initialized.
+   * Loads the available cash and CELI settings from the database.
+   * @returns Promise<void>
+   */
   public async ngOnInit(): Promise<void> {
     await this.loadAvailableCash();
     await this.loadCeliSettings();
   }
 
-  /** CASHFLOW */
+  /**
+   * Loads the available cash from the database and updates the signal.
+   * @returns Promise<void> 
+   */
   public async loadAvailableCash(): Promise<void> {
     try {
       const cash = await this.db.getAvailableCash();
@@ -53,17 +64,29 @@ export class SettingsComponent {
     }
   }
 
+  /**
+   * Opens the modal for editing the available cash value.
+   * @returns void
+   */
   public openCashModal(): void {
     this.tempCashValue.set(this.availableCash());
     this.isModalOpen.set(true);
     this.cdr.markForCheck();
   }
 
+  /**
+   * Closes the modal for editing the available cash value.
+   * @returns void
+   */
   public closeCashModal(): void {
     this.isModalOpen.set(false);
     this.cdr.markForCheck();
   }
 
+  /**
+   * Saves the available cash value to the database and updates the signal.
+   * @returns Promise<void>
+   */
   public async saveCashflow(): Promise<void> {
     try {
       const newAmount = Number(this.tempCashValue()) || 0;
@@ -75,9 +98,10 @@ export class SettingsComponent {
     }
   }
 
-  /**  CELI */
-  // --- Méthodes CELI ---
-
+  /**
+   * Loads the CELI settings from the database and updates the signal.
+   * @returns Promise<void>
+   */
   public async loadCeliSettings(): Promise<void> {
     try {
       const rows = await this.db
@@ -90,6 +114,12 @@ export class SettingsComponent {
     }
   }
 
+  /**
+   * Opens the modal for adding or editing a CELI year item.
+   * If an existing item is provided, it pre-fills the modal with its values.
+   * @param existing Optional existing CeliYearItem to edit.
+   * @returns void
+   */
   public openCeliModal(existing?: CeliYearItem): void {
     if (existing) {
       this.tempCeliYear.set(existing.year);
@@ -107,11 +137,19 @@ export class SettingsComponent {
     this.cdr.markForCheck();
   }
 
+  /**
+   * Closes the modal for adding or editing a CELI year item.
+   * @returns void
+   */
   public closeCeliModal(): void {
     this.isCeliModalOpen.set(false);
     this.cdr.markForCheck();
   }
 
+  /**
+   * Saves the CELI setting to the database and updates the signal.
+   * @returns Promise<void>
+   */
   public async saveCeliSetting(): Promise<void> {
     const year = Number(this.tempCeliYear());
     const amount = Number(this.tempCeliAmount());
@@ -126,6 +164,11 @@ export class SettingsComponent {
     }
   }
 
+  /**
+   * Deletes a CELI setting from the database and updates the signal.
+   * @param item The CeliYearItem to delete.
+   * @returns Promise<void>
+   */
   public async deleteCeliSetting(item: CeliYearItem): Promise<void> {
     if (!confirm(`Supprimer le plafond ${item.key} (${item.year}) ?`)) return;
 
@@ -138,7 +181,8 @@ export class SettingsComponent {
   }
 
   /**
-   * Exporte la base de données Dexie au format JSON
+   * Exports the entire database as a JSON blob and triggers a download.
+   * @returns Promise<void>
    */
   public async exportData(): Promise<void> {
     this.isExporting.set(true);
@@ -168,8 +212,11 @@ export class SettingsComponent {
   }
 
   /**
-   * Gestion de la sélection du fichier JSON et import
-   */
+   * Handles the selection of a JSON file for importing the database.
+   * Validates the file type and prompts the user for confirmation before proceeding.
+   * @param event The file input change event.
+   * @returns Promise<void>
+   * */
   public async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;

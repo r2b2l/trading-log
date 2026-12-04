@@ -1,6 +1,6 @@
 <div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen relative">
 
-  <!-- En-tête -->
+  <!-- Header -->
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div>
       <h1 class="text-2xl font-bold tracking-tight">Watchlist & Radar</h1>
@@ -16,7 +16,7 @@
     </button>
   </div>
 
-  <!-- Ajout rapide -->
+  <!-- Quick add -->
   <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-3">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
       <input
@@ -87,7 +87,7 @@
     </div>
   </div>
 
-  <!-- Filtres -->
+  <!-- Filters -->
   <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
     <input
       type="text"
@@ -117,7 +117,7 @@
     </div>
   </div>
 
-  <!-- Tableau des tickers -->
+  <!-- Tickers tab -->
   <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm text-slate-300">
@@ -197,9 +197,7 @@
               </td>
 
               <td class="px-5 py-3.5 text-right">
-                <button
-                  (click)="deleteTicker(item.id, item.pair, $event)"
-                  class="text-xs text-rose-400 hover:text-rose-300 font-medium">
+                <button (click)="deleteTicker(item.id, item.pair, $event)" class="text-xs text-rose-400 hover:text-rose-300 font-medium">
                   Suppr.
                 </button>
               </td>
@@ -216,14 +214,14 @@
     </div>
   </div>
 
-  <!-- Volet latéral (Drawer) -->
+  <!-- Lateral drawer -->
   @if (selectedItem(); as active) {
     <div class="fixed inset-0 z-40 flex justify-end bg-black/60" (click)="closeDrawer()">
       <aside
         (click)="$event.stopPropagation()"
         class="w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full overflow-y-auto p-6 space-y-6 shadow-2xl">
 
-        <!-- En-tête drawer -->
+        <!-- Header -->
         <div class="flex items-start justify-between border-b border-slate-800 pb-4">
           <div>
             <div class="flex items-center gap-3">
@@ -237,39 +235,28 @@
             </p>
           </div>
 
-          <button
-            (click)="closeDrawer()"
-            class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded bg-slate-800">
+          <button (click)="closeDrawer()" class="text-slate-400 hover:text-white text-sm px-2.5 py-1 rounded bg-slate-800">
             ✕
           </button>
         </div>
 
-        <!-- Onglets du drawer -->
+        <!-- Tabs -->
         <div class="flex gap-2 border-b border-slate-800 pb-3">
-          <button
-            (click)="drawerTab.set('chart')"
-            [class.bg-blue-600]="drawerTab() === 'chart'"
-            [class.bg-slate-800]="drawerTab() !== 'chart'"
+          <button (click)="drawerTab.set('chart')" [class.bg-blue-600]="drawerTab() === 'chart'" [class.bg-slate-800]="drawerTab() !== 'chart'"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold">
             Graphique
           </button>
-          <button
-            (click)="drawerTab.set('news')"
-            [class.bg-blue-600]="drawerTab() === 'news'"
-            [class.bg-slate-800]="drawerTab() !== 'news'"
+          <button (click)="drawerTab.set('news')" [class.bg-blue-600]="drawerTab() === 'news'" [class.bg-slate-800]="drawerTab() !== 'news'"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold">
             Actualités
           </button>
-          <button
-            (click)="drawerTab.set('notes')"
-            [class.bg-blue-600]="drawerTab() === 'notes'"
-            [class.bg-slate-800]="drawerTab() !== 'notes'"
+          <button (click)="drawerTab.set('notes')" [class.bg-blue-600]="drawerTab() === 'notes'" [class.bg-slate-800]="drawerTab() !== 'notes'"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold">
             Niveaux & Notes
           </button>
         </div>
 
-        <!-- Onglet Graphique -->
+        <!-- Graphs tab -->
         @if (drawerTab() === 'chart') {
           <div class="space-y-4">
             <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
@@ -277,24 +264,18 @@
                 Les widgets intégrés TradingView n'affichent pas tes dessins sauvegardés sur ton compte TradingView. Utilise le lien direct pour retrouver ou modifier tes dessins.
               </p>
               <div class="flex flex-wrap gap-2">
-                <a
-                  [href]="getTradingViewUrl(active.pair)"
-                  target="_blank"
-                  rel="noopener"
+                <a [href]="getTradingViewUrl(active.pair)" target="_blank" rel="noopener"
                   class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
                   Ouvrir sur TradingView (dessins) ↗
                 </a>
-                <a
-                  [href]="getYahooFinanceUrl(active.pair)"
-                  target="_blank"
-                  rel="noopener"
+                <a [href]="getYahooFinanceUrl(active.pair)" target="_blank" rel="noopener"
                   class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition">
                   Yahoo Finance ↗
                 </a>
               </div>
             </div>
 
-            <!-- Aperçu graphique TradingView via iframe widget -->
+            <!-- Trading view iframe widget -->
             <div class="h-80 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
               <iframe
                 class="w-full h-full border-0"
@@ -304,26 +285,20 @@
           </div>
         }
 
-        <!-- Onglet Actualités -->
+        <!-- News tab -->
         @if (drawerTab() === 'news') {
           <div class="space-y-4">
             <p class="text-xs text-slate-400">
               Accès direct aux flux d'actualités et discussions récentes pour {{ active.pair }} :
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <a
-                [href]="getYahooFinanceUrl(active.pair)"
-                target="_blank"
-                rel="noopener"
+              <a [href]="getYahooFinanceUrl(active.pair)" target="_blank" rel="noopener"
                 class="bg-slate-950 hover:bg-slate-800/70 border border-slate-800 p-4 rounded-xl transition">
                 <div class="font-semibold text-sm text-blue-400">Yahoo Finance Actu ↗</div>
                 <p class="text-xs text-slate-400 mt-1">Communiqués, cours et actualités du ticker.</p>
               </a>
 
-              <a
-                [href]="getXSearchUrl(active.pair)"
-                target="_blank"
-                rel="noopener"
+              <a [href]="getXSearchUrl(active.pair)" target="_blank" rel="noopener"
                 class="bg-slate-950 hover:bg-slate-800/70 border border-slate-800 p-4 rounded-xl transition">
                 <div class="font-semibold text-sm text-emerald-400">X / Twitter Live ↗</div>
                 <p class="text-xs text-slate-400 mt-1">Réactions et momentum en temps réel sur ${{ active.pair.split('/')[0] }}.</p>
@@ -332,57 +307,37 @@
           </div>
         }
 
-        <!-- Onglet Niveaux & Notes personnelles -->
+        <!-- Personal tab -->
         @if (drawerTab() === 'notes') {
           <div class="space-y-4">
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Prix actuel</label>
-                <input
-                  type="number"
-                  step="any"
-                  [ngModel]="draftCurrentPrice()"
-                  (ngModelChange)="draftCurrentPrice.set($event)"
+                <input type="number" step="any" [ngModel]="draftCurrentPrice()" (ngModelChange)="draftCurrentPrice.set($event)"
                   class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
               </div>
 
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Entrée attendue</label>
-                <input
-                  type="number"
-                  step="any"
-                  [ngModel]="draftEntry()"
-                  (ngModelChange)="draftEntry.set($event)"
+                <input type="number" step="any" [ngModel]="draftEntry()" (ngModelChange)="draftEntry.set($event)"
                   class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
               </div>
 
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Sortie / Objectif (TP)</label>
-                <input
-                  type="number"
-                  step="any"
-                  [ngModel]="draftExit()"
-                  (ngModelChange)="draftExit.set($event)"
+                <input type="number" step="any" [ngModel]="draftExit()" (ngModelChange)="draftExit.set($event)"
                   class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
               </div>
 
               <div>
                 <label class="block text-xs text-slate-400 mb-1">Invalidation / Stop (SL)</label>
-                <input
-                  type="number"
-                  step="any"
-                  [ngModel]="draftStop()"
-                  (ngModelChange)="draftStop.set($event)"
+                <input type="number" step="any" [ngModel]="draftStop()" (ngModelChange)="draftStop.set($event)"
                   class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm font-mono" />
               </div>
             </div>
 
             <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input
-                type="checkbox"
-                [ngModel]="draftCatalyst()"
-                (ngModelChange)="draftCatalyst.set($event)"
-                class="rounded border-slate-700 bg-slate-950" />
+              <input type="checkbox" [ngModel]="draftCatalyst()" (ngModelChange)="draftCatalyst.set($event)" class="rounded border-slate-700 bg-slate-950" />
               <span>Catalyseur ou actualité chaude en cours (+12 pts au score)</span>
             </label>
 
@@ -402,9 +357,7 @@
               </p>
             }
 
-            <button
-              (click)="saveDrawerChanges()"
-              class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-lg text-sm transition">
+            <button (click)="saveDrawerChanges()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-lg text-sm transition">
               Enregistrer dans Dexie
             </button>
           </div>
@@ -413,5 +366,4 @@
       </aside>
     </div>
   }
-
 </div>

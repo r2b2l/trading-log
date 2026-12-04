@@ -1,13 +1,11 @@
 <div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen">
-
-  <!-- En-tête de la page -->
+  <!-- Header -->
   <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
     <div>
       <h1 class="text-2xl font-bold tracking-tight">Historique des Trades</h1>
       <p class="text-sm text-slate-400">Consulte, filtre et gère l'ensemble de tes positions enregistrées.</p>
     </div>
 
-    <!-- Bouton d'action rapide -->
     <button routerLink="/trades/new"
       class="bg-blue-600 hover:bg-blue-500 text-white font-medium px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-2 shadow-sm">
       <span>➕</span>
@@ -15,18 +13,16 @@
     </button>
   </div>
 
-  <!-- Barre de filtres -->
-  <div
-    class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
-
-    <!-- Filtre par recherche / paire -->
+  <!-- Filters bar -->
+  <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-slate-900 p-4 rounded-xl border border-slate-800">
+    <!-- Search filter -->
     <div class="w-full sm:w-72">
       <input type="text" placeholder="Rechercher une paire (ex: BTC/USDT)..." [value]="searchQuery()"
         (input)="searchQuery.set($any($event.target).value)"
         class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-sm text-slate-100 focus:outline-none focus:border-blue-500" />
     </div>
 
-    <!-- Filtre par Mode de trading -->
+    <!-- Trading mode filter -->
     <div class="flex flex-wrap gap-2 w-full sm:w-auto">
       <button (click)="selectedMode.set('all')" [class.bg-blue-600]="selectedMode() === 'all'"
         [class.text-white]="selectedMode() === 'all'" [class.bg-slate-800]="selectedMode() !== 'all'"
@@ -57,7 +53,7 @@
       </button>
     </div>
 
-    <!-- Filtre par Statut (Gagnants / Perdants / En cours) -->
+    <!-- Status filter -->
     <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80 items-center">
       <span class="text-xs text-slate-400 mr-2">Statut :</span>
 
@@ -89,15 +85,14 @@
         ⏳ En cours
       </button>
     </div>
-
   </div>
 
-  <!-- Tableau des Trades -->
+  <!-- Trades tab -->
   <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm text-slate-300">
 
-        <!-- En-têtes du tableau -->
+        <!-- Header -->
         <thead class="bg-slate-950/80 text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800">
           <tr>
             <th scope="col" (click)="toggleSort('date')"
@@ -158,7 +153,7 @@
           </tr>
         </thead>
 
-        <!-- Corps du tableau -->
+        <!-- Body -->
         <tbody class="divide-y divide-slate-800/60">
           @for (trade of sortedTrades(); track trade.id) {
           <tr class="hover:bg-slate-800/40 transition">
@@ -168,12 +163,12 @@
               {{ trade.date | date:'dd/MM/yyyy HH:mm' }}
             </td>
 
-            <!-- Paire -->
+            <!-- Pair -->
             <td class="px-6 py-4 whitespace-nowrap font-bold text-slate-100">
               {{ trade.pair }}
             </td>
 
-            <!-- Mode Badge -->
+            <!-- Mode  -->
             <td class="px-6 py-4 whitespace-nowrap">
               <span [ngClass]="{
                     'bg-blue-500/10 text-blue-400 border-blue-500/20': trade.mode === 'paper',
@@ -185,12 +180,12 @@
               </span>
             </td>
 
-            <!--Prix d'entrée -->
+            <!-- Entry price -->
             <td class="px-6 py-4 whitespace-nowrap font-mono text-slate-300">
               {{ trade.entryPrice | number:'1.2-2' }} $
             </td>
 
-            <!-- Prix de sortie -->
+            <!-- Exit price -->
             <td class="px-6 py-4 whitespace-nowrap font-mono text-slate-300">
               {{ trade.exitPrice ? (trade.exitPrice | number:'1.2-2') + ' $' : '-' }}
             </td>
@@ -218,7 +213,6 @@
                 Supprimer
               </button>
             </td>
-
           </tr>
           } @empty {
           <tr>
@@ -228,7 +222,6 @@
           </tr>
           }
         </tbody>
-
       </table>
     </div>
   </div>

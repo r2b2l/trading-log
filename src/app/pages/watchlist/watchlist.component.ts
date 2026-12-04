@@ -20,7 +20,8 @@ import {
 export class WatchlistComponent {
   private db = inject(AppDatabase);
 
-  // Formulaire d'ajout rapide
+  /** Signals */
+  // Empty form fiels
   newPair = signal<string>('');
   newStatus = signal<WatchlistStatus>('pending');
   newEntry = signal<number | null>(null);
@@ -29,12 +30,12 @@ export class WatchlistComponent {
   newPrice = signal<number | null>(null);
   newNote = signal<string>('');
 
-  // Filtres et tri
+  // Filters and sorting
   selectedStatus = signal<WatchlistStatus | 'all'>('all');
   searchQuery = signal<string>('');
   sortByScore = signal<boolean>(true);
 
-  // Volet latéral (Drawer)
+  // Lateral Drawer
   selectedItemId = signal<string | null>(null);
   drawerTab = signal<'chart' | 'news' | 'notes'>('chart');
   draftNote = signal<string>('');
@@ -44,16 +45,18 @@ export class WatchlistComponent {
   draftExit = signal<number | null>(null);
   draftStop = signal<number | null>(null);
 
-  // Données Dexie en temps réel
-private watchlist$ = liveQuery(() => this.db.watchlist.toArray());
-items = toSignal<WatchlistItem[]>(this.watchlist$);
+  // Fetch the watchlist items from the database and convert to a signal
+  private watchlist$ = liveQuery(() => this.db.watchlist.toArray());
+  items = toSignal<WatchlistItem[]>(this.watchlist$);
 
+  /** Computed dynamic values */
+  // Computes the hot score, risk/reward ratio, and entry distance percentage for each watchlist item
   scoredItems = computed<ScoredWatchlistItem[]>(() => {
     const list = this.items() ?? [];
     return list.map(item => this.computeMetrics(item));
   });
 
-  // Liste filtrée et triée
+  // Filtered and sorted items based on the selected status, search query, and sorting preference
   filteredItems = computed<ScoredWatchlistItem[]>(() => {
     const statusFilter = this.selectedStatus();
     const query = this.searchQuery().toLowerCase().trim();
@@ -81,7 +84,7 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     return [...list].sort((a, b) => order[a.status] - order[b.status]);
   });
 
-  // Ticker actuellement ouvert dans le drawer
+  // Item currently selected in the drawer, or null if none is selected
   selectedItem = computed<ScoredWatchlistItem | null>(() => {
     const id = this.selectedItemId();
     if (!id) return null;
@@ -89,7 +92,8 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
   });
 
   constructor() {
-    // Synchronise les champs d'édition du drawer quand on change de ticker
+    // Synchronise the edit fields of the drawer when changing the ticker
+    // Different from a computed because we want to keep the draft fields when switching tabs in the drawer
     effect(() => {
       const current = this.selectedItem();
       if (current) {
@@ -103,10 +107,15 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     });
   }
 
+  /**
+   * Computes the hot score, risk/reward ratio, and entry distance percentage for a given watchlist item.
+   * @param item 
+   * @returns 
+   */
   private computeMetrics(item: WatchlistItem): ScoredWatchlistItem {
     let score = 0;
 
-    // 1. Statut (0-25)
+    // 1. Status (0-25)
     const statusPoints: Record<WatchlistStatus, number> = {
       active: 25,
       pending: 15,
@@ -115,7 +124,7 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     };
     score += statusPoints[item.status];
 
-    // 2. Proximité du prix d'entrée (0-35)
+    // 2. Proximity from entry price (0-35)
     let entryDistancePct: number | null = null;
     if (
       item.currentPrice != null &&
@@ -147,7 +156,7 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
       }
     }
 
-    // 4. Catalyseur / fraîcheur (0-20)
+    // 4. Catalyst / Freshness (0-20)
     if (item.hasRecentCatalyst) {
       score += 12;
     }
@@ -165,6 +174,10 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     };
   }
 
+  /**
+   * Adds a new ticker to the watchlist after validating the input fields.
+   * @returns a Promise that resolves when the ticker is added or rejects if there's an error.
+   */
   async addTicker(): Promise<void> {
     const pair = this.newPair().trim().toUpperCase();
     if (!pair) return;
@@ -196,14 +209,25 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     this.newNote.set('');
   }
 
+  /**
+   *  Opens the lateral drawer for a specific watchlist item by setting the selected item ID.
+   * @param id 
+   */
   openDrawer(id: string): void {
     this.selectedItemId.set(id);
   }
 
+  /**
+   * Closes the lateral drawer by resetting the selected item ID to null.
+   */
   closeDrawer(): void {
     this.selectedItemId.set(null);
   }
 
+  /**
+   * Saves the changes made in the lateral drawer to the database for the currently selected watchlist item.
+   * @returns a Promise that resolves when the changes are saved or rejects if there's an error.
+   */
   async saveDrawerChanges(): Promise<void> {
     const current = this.selectedItem();
     if (!current) return;
@@ -224,6 +248,12 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     });
   }
 
+  /**
+   *  Quickly changes the status of a watchlist item without opening the drawer.
+   * @param id 
+   * @param status 
+   * @param event 
+   */
   async quickStatusChange(id: string, status: WatchlistStatus, event: Event): Promise<void> {
     event.stopPropagation();
     await this.db.watchlist.update(id, {
@@ -232,6 +262,12 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     });
   }
 
+  /**
+   *  Deletes a watchlist item from the database after user confirmation. If the deleted item is currently selected in the drawer, the drawer is closed.
+   * @param id 
+   * @param pair 
+   * @param event 
+   */
   async deleteTicker(id: string, pair: string, event: Event): Promise<void> {
     event.stopPropagation();
     if (confirm(`Supprimer ${pair} de la watchlist ?`)) {
@@ -242,17 +278,31 @@ items = toSignal<WatchlistItem[]>(this.watchlist$);
     }
   }
 
-  // Liens externes pratiques pour le ticker sélectionné
+  /**
+   *  Generates a TradingView URL for a given trading pair.
+   * @param pair 
+   * @returns 
+   */
   getTradingViewUrl(pair: string): string {
     const clean = pair.replace('/', '');
     return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(clean)}`;
   }
 
+  /**
+   *  Generates a Yahoo Finance URL for a given trading pair.
+   * @param pair 
+   * @returns 
+   */
   getYahooFinanceUrl(pair: string): string {
     const clean = pair.replace('/', '-');
     return `https://finance.yahoo.com/quote/${encodeURIComponent(clean)}`;
   }
 
+  /**
+   *  Generates an X (formerly Twitter) search URL for a given trading pair.
+   * @param pair 
+   * @returns 
+   */
   getXSearchUrl(pair: string): string {
     return `https://x.com/search?q=${encodeURIComponent('$' + pair.split('/')[0])}&f=live`;
   }

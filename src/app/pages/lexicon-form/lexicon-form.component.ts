@@ -6,7 +6,7 @@ import { LexiconItem, LexiconCategory } from '../../models/lexicon.model';
 
 interface ImagePreview {
   blob: Blob;
-  url: string; // URL locale temporaire pour l'affichage <img [src]="url">
+  url: string; // URL for display <img [src]="url">
 }
 
 @Component({
@@ -23,9 +23,15 @@ export class LexiconFormComponent implements OnDestroy {
   public category: LexiconCategory = 'setup';
   public description = '';
   
-  // Stockage séparé pour l'affichage (url) et la base (blob)
+  // Signals
+  // Separate storage for display (url) and database (blob)
   public imagesPreview = signal<ImagePreview[]>([]);
 
+  /**
+   * Handles the selection of image files from the file input.
+   * @param event 
+   * @returns 
+   */
   public onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;
@@ -43,6 +49,10 @@ export class LexiconFormComponent implements OnDestroy {
     this.cdr.markForCheck();
   }
 
+  /**
+   * Removes an image from the preview list and revokes its object URL to free memory.
+   * @param index 
+   */
   public removeImage(index: number): void {
     const current = this.imagesPreview();
     URL.revokeObjectURL(current[index].url);
@@ -51,6 +61,10 @@ export class LexiconFormComponent implements OnDestroy {
     this.cdr.markForCheck();
   }
 
+  /**
+   * Saves the lexicon item to the Dexie database after validating the form fields.
+   * @returns a Promise that resolves when the item is saved or rejects if there's an error.
+   */
   public async saveLexiconItem(): Promise<void> {
     if (!this.title.trim()) {
       alert('Veuillez renseigner un titre.');
@@ -76,6 +90,9 @@ export class LexiconFormComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Resets the form fields and revokes object URLs for the images to free memory.
+   */
   private resetForm(): void {
     this.imagesPreview().forEach(item => URL.revokeObjectURL(item.url));
     this.title = '';
@@ -85,6 +102,10 @@ export class LexiconFormComponent implements OnDestroy {
     this.cdr.markForCheck();
   }
 
+  /**
+   * Lifecycle hook called when the component is destroyed.
+   * Revokes object URLs for all images to free memory.
+   */
   public ngOnDestroy(): void {
     this.imagesPreview().forEach(item => URL.revokeObjectURL(item.url));
   }

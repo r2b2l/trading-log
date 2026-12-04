@@ -1,13 +1,13 @@
 <div class="p-6 space-y-6 bg-slate-950 text-slate-100 min-h-screen">
 
   <div class="max-w-4xl mx-auto space-y-6">
-    <!-- En-tête -->
+    <!-- Header -->
     <div>
       <h1 class="text-2xl font-bold tracking-tight">Paramètres & Données</h1>
       <p class="text-sm text-slate-400">Gère tes sauvegardes et la configuration de l'app.</p>
     </div>
 
-    <!-- Message de statut -->
+    <!-- Export status message -->
     @if (statusMessage(); as msg) {
     <div class="p-4 rounded-lg border text-sm font-medium"
       [ngClass]="msg.isError ? 'bg-rose-950/80 border-rose-800 text-rose-300' : 'bg-emerald-950/80 border-emerald-800 text-emerald-300'">
@@ -17,7 +17,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-      <!-- Carte Export -->
+      <!-- Export card -->
       <div
         class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col justify-between">
         <div class="space-y-2">
@@ -40,7 +40,7 @@
         </button>
       </div>
 
-      <!-- Carte Import -->
+      <!-- Import card -->
       <div
         class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col justify-between">
         <div class="space-y-2">
@@ -68,7 +68,7 @@
       </div>
     </div>
 
-    <!-- Encart Gestion du Cashflow -->
+    <!-- Cashflow -->
     <div
       class="bg-slate-900 border border-slate-800 p-6 rounded-xl space-y-4 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="space-y-1">
@@ -137,7 +137,7 @@
     </div>
   </div>
 
-  <!-- POPUP / MODALE MODIFICATION DU CASHFLOW -->
+  <!-- CASHFLOW MODAL-->
   @if (isModalOpen()) {
   <div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
@@ -173,7 +173,7 @@
   </div>
   }
 
-  <!-- Modale d'ajout / modification CELI -->
+  <!-- CELI MODAL -->
   @if (isCeliModalOpen()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" (click)="closeCeliModal()">
     <div (click)="$event.stopPropagation()"
